@@ -34,7 +34,7 @@ const navItems = [
   { href: '/dashboard/advisor', icon: BrainCircuit, label: 'AI Advisor' },
 ];
 
-const PocketPilotIcon = () => (
+const FinVisionIcon = () => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -80,8 +80,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold text-foreground">
-                <PocketPilotIcon />
-              <span className="">Pocket Pilot</span>
+                <FinVisionIcon />
+              <span className="">FinVision</span>
             </Link>
           </div>
           <div className="flex-1">
@@ -101,8 +101,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <SheetContent side="left" className="flex flex-col bg-card">
               <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
                   <Link href="/" className="flex items-center gap-2 font-semibold text-foreground">
-                    <PocketPilotIcon />
-                    <span className="">Pocket Pilot</span>
+                    <FinVisionIcon />
+                    <span className="">FinVision</span>
                   </Link>
               </div>
               {navLinks}

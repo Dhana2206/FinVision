@@ -23,12 +23,9 @@ export default function LoginPage() {
     router.push('/dashboard')
   }
 
-  if (!isClient) {
-    return null; // Or a loading skeleton
-  }
-
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background">
+      <h1 className="text-4xl font-bold tracking-tight mb-4">FinVision</h1>
        <Card className="w-full max-w-sm mx-4">
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>
@@ -37,33 +34,35 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
-          <CardContent className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
-              </div>
-              <Button type="submit" className="w-full">
-                Sign In
-              </Button>
-              <div className="relative my-2">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
+           {isClient && (
+            <CardContent className="grid gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" placeholder="m@example.com" required />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    Or continue with
-                  </span>
+                <div className="grid gap-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" type="password" required />
                 </div>
-              </div>
-              <Button variant="outline" className="w-full" type="button" onClick={() => router.push('/dashboard')}>
-                <Icons.google className="mr-2 h-4 w-4" />
-                Sign in with Google
-              </Button>
-            </CardContent>
+                <Button type="submit" className="w-full">
+                  Sign In
+                </Button>
+                <div className="relative my-2">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">
+                      Or continue with
+                    </span>
+                  </div>
+                </div>
+                <Button variant="outline" className="w-full" type="button" onClick={() => router.push('/dashboard')}>
+                  <Icons.google className="mr-2 h-4 w-4" />
+                  Sign in with Google
+                </Button>
+              </CardContent>
+          )}
         </form>
         <CardFooter className="text-sm justify-center">
           <p>

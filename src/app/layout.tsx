@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Pocket Pilot',
+  title: 'FinVision',
   description: 'Your AI-Powered Personal Finance Coach',
 };
 
