@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { PlusCircle, File, ListFilter, CalendarIcon, MoreHorizontal } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -202,17 +202,27 @@ const AddExpenseDialog = ({ onExpenseAdded }: { onExpenseAdded: (data: ExpenseFo
 }
 
 export default function ExpensesPage() {
-  const [expenses, setExpenses] = useState<Expense[]>(MOCK_EXPENSES)
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setExpenses(MOCK_EXPENSES.sort((a, b) => b.date.getTime() - a.date.getTime()));
+    setIsClient(true);
+  }, []);
 
   const handleAddExpense = (data: ExpenseFormValues) => {
     const newExpense: Expense = {
-      id: new Date().toISOString(), // Use a more robust ID in a real app
+      id: new Date().toISOString(),
       ...data,
       category: data.category as ExpenseCategory,
       paymentMethod: data.paymentMethod as PaymentMethod,
     };
     setExpenses(prev => [newExpense, ...prev]);
   };
+  
+  if (!isClient) {
+    return null;
+  }
 
   return (
       <Card>

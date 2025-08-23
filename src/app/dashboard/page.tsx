@@ -52,6 +52,7 @@ const trendChartData = MOCK_EXPENSES
 
 const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
+const recentTransactions = MOCK_EXPENSES.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 5);
 
 export default function Dashboard() {
   return (
@@ -130,7 +131,7 @@ export default function Dashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {MOCK_EXPENSES.slice(0, 5).map((expense) => (
+                {recentTransactions.map((expense) => (
                   <TableRow key={expense.id}>
                     <TableCell>
                       <div className="font-medium">{expense.category}</div>
