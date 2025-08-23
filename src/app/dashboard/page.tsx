@@ -55,6 +55,27 @@ const COLORS = {
   'Other': "hsl(var(--chart-5))"
 };
 
+const RADIAN = Math.PI / 180;
+const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index, name }: any) => {
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+  const labelRadius = outerRadius + 20;
+  const lx = cx + labelRadius * Math.cos(-midAngle * RADIAN);
+  const ly = cy + labelRadius * Math.sin(-midAngle * RADIAN);
+
+
+  return (
+    <>
+    <text x={lx} y={ly} fill="currentColor" textAnchor={lx > cx ? 'start' : 'end'} dominantBaseline="central">
+      {`${name} ${(percent * 100).toFixed(0)}%`}
+    </text>
+    </>
+  );
+};
+
+
 const recentTransactions = MOCK_EXPENSES.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 5);
 
 export default function Dashboard() {
@@ -163,15 +184,24 @@ export default function Dashboard() {
             <CardHeader>
                 <CardTitle>Spending by Category</CardTitle>
             </CardHeader>
-            <CardContent className="flex justify-center">
-                <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                    <Pie data={categoryChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} labelLine={false} label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}>
+            <CardContent className="flex justify-center items-center">
+                <ResponsiveContainer width="100%" height={400}>
+                <PieChart width={500} height={400}>
+                    <Pie 
+                      data={categoryChartData} 
+                      dataKey="value" 
+                      nameKey="name" 
+                      cx="50%" 
+                      cy="50%" 
+                      outerRadius={120} 
+                      labelLine={true} 
+                      label={renderCustomizedLabel}
+                    >
                         {categoryChartData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
                         ))}
                     </Pie>
-                    <Legend/>
+                    <Legend />
                 </PieChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -181,10 +211,10 @@ export default function Dashboard() {
                 <CardTitle>Spending Trend</CardTitle>
             </CardHeader>
             <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={categoryChartData}>
-                    <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                    <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
                     <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                       {categoryChartData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />

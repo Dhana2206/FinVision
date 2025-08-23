@@ -65,7 +65,7 @@ export default function LoginPage() {
         </form>
         <CardFooter className="text-sm justify-center">
           <p>
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/signup" className="underline hover:text-primary">
               Sign up
             </Link>
