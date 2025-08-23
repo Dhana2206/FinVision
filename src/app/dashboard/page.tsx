@@ -91,7 +91,7 @@ export default function Dashboard() {
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${totalIncome - totalExpenses >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            <div className={`text-2xl font-bold ${totalIncome - totalExpenses >= 0 ? 'text-primary' : 'text-destructive'}`}>
                 {formatCurrency(totalIncome - totalExpenses)}
             </div>
             <p className="text-xs text-muted-foreground">
