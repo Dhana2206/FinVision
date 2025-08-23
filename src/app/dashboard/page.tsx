@@ -1,0 +1,190 @@
+import {
+  Activity,
+  ArrowUpRight,
+  CircleDollarSign,
+  CreditCard,
+  DollarSign,
+  Users,
+} from "lucide-react"
+import Link from "next/link"
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, PieChart, Cell } from "recharts"
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { MOCK_EXPENSES } from "@/lib/data"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+}
+
+const totalExpenses = MOCK_EXPENSES.reduce((sum, expense) => sum + expense.amount, 0)
+const totalIncome = 5000; // Mock income
+
+const expensesByCategory = MOCK_EXPENSES.reduce((acc, expense) => {
+  if (!acc[expense.category]) {
+    acc[expense.category] = 0;
+  }
+  acc[expense.category] += expense.amount;
+  return acc;
+}, {} as Record<string, number>);
+
+const categoryChartData = Object.entries(expensesByCategory).map(([name, value]) => ({ name, value }));
+const trendChartData = MOCK_EXPENSES
+  .sort((a,b) => a.date.getTime() - b.date.getTime())
+  .map(e => ({ name: e.date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}), total: e.amount }));
+
+const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
+
+
+export default function Dashboard() {
+  return (
+    <>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Income
+            </CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(totalIncome)}</div>
+            <p className="text-xs text-muted-foreground">
+              +20.1% from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Expenses
+            </CardTitle>
+            <CreditCard className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(totalExpenses)}</div>
+            <p className="text-xs text-muted-foreground">
+              +18.3% from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Net Balance</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className={`text-2xl font-bold ${totalIncome - totalExpenses >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                {formatCurrency(totalIncome - totalExpenses)}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              +19% from last month
+            </p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Top Category</CardTitle>
+            <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">Shopping</div>
+            <p className="text-xs text-muted-foreground">
+              {formatCurrency(expensesByCategory['Shopping'] || 0)} spent
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader>
+            <CardTitle>Recent Transactions</CardTitle>
+            <CardDescription>
+              You have {MOCK_EXPENSES.length} transactions this month.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Payment Method</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {MOCK_EXPENSES.slice(0, 5).map((expense) => (
+                  <TableRow key={expense.id}>
+                    <TableCell>
+                      <div className="font-medium">{expense.category}</div>
+                      <div className="hidden text-sm text-muted-foreground md:inline">
+                        {expense.notes}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                        <Badge variant="outline">{expense.paymentMethod}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">{formatCurrency(expense.amount)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+             <div className="mt-4 text-center">
+                <Button asChild size="sm" className="w-full sm:w-auto">
+                    <Link href="/dashboard/expenses">View All Transactions</Link>
+                </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-4 auto-rows-max">
+            <Card>
+            <CardHeader>
+                <CardTitle>Spending by Category</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                    <Pie data={categoryChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                        {categoryChartData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                    </Pie>
+                </PieChart>
+                </ResponsiveContainer>
+            </CardContent>
+            </Card>
+             <Card>
+            <CardHeader>
+                <CardTitle>Spending Trend</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={trendChartData}>
+                    <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                    <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+                </ResponsiveContainer>
+            </CardContent>
+            </Card>
+        </div>
+      </div>
+    </>
+  );
+}
