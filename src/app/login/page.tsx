@@ -23,6 +23,10 @@ export default function LoginPage() {
     router.push('/dashboard')
   }
 
+  if (!isClient) {
+    return null; // Or a loading skeleton
+  }
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
        <Card className="w-full max-w-sm mx-4">
@@ -33,8 +37,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
-          {isClient && (
-            <CardContent className="grid gap-4">
+          <CardContent className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" type="email" placeholder="m@example.com" required />
@@ -61,11 +64,10 @@ export default function LoginPage() {
                 Sign in with Google
               </Button>
             </CardContent>
-          )}
         </form>
         <CardFooter className="text-sm justify-center">
           <p>
-            Don&apos;t have an account?{' '}
+            Don't have an account?{' '}
             <Link href="/signup" className="underline hover:text-primary">
               Sign up
             </Link>

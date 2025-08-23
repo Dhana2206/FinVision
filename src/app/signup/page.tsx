@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Icons } from '@/components/icons'
 import { useState, useEffect } from 'react'
 
 export default function SignupPage() {
@@ -22,52 +23,58 @@ export default function SignupPage() {
     router.push('/dashboard')
   }
 
+  if (!isClient) {
+    return null; // or a loading skeleton
+  }
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-sm mx-4">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Sign Up</CardTitle>
+          <CardTitle className="text-2xl">Create an account</CardTitle>
           <CardDescription>
-            Create an account to start managing your finances.
+            Enter your information to get started.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSignup}>
-          {isClient && (
-            <CardContent className="grid gap-4">
-              <div className="grid gap-2">
-                  <Label htmlFor="name">Name</Label>
-                  <Input id="name" placeholder="Max Robinson" required />
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" placeholder="John Doe" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" placeholder="m@example.com" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" required />
+            </div>
+            <Button type="submit" className="w-full mt-2">
+              Sign Up
+            </Button>
+            <div className="relative my-2">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    Or continue with
+                  </span>
+                </div>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
-              </div>
-              <Button type="submit" className="w-full mt-2">
-                Create an account
-              </Button>
-            </CardContent>
-          )}
+            <Button variant="outline" className="w-full" type="button" onClick={() => router.push('/dashboard')}>
+                <Icons.google className="mr-2 h-4 w-4" />
+                Sign up with Google
+            </Button>
+          </CardContent>
         </form>
         <CardFooter className="flex-col items-center gap-2 text-sm">
             <p>
                 Already have an account?{' '}
                 <Link href="/login" className="underline hover:text-primary">
-                Sign in
+                Login
                 </Link>
-            </p>
-             <p className="px-4 text-center text-muted-foreground">
-                By clicking continue, you agree to our{" "}
-                <Link
-                href="#"
-                className="underline underline-offset-4 hover:text-primary"
-                >
-                Terms of Service
-                </Link>
-                .
             </p>
         </CardFooter>
       </Card>
