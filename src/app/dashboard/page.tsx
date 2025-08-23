@@ -9,7 +9,7 @@ import {
   Users,
 } from "lucide-react"
 import Link from "next/link"
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, PieChart, Cell } from "recharts"
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Pie, PieChart, Cell, Legend } from "recharts"
 
 import {
   Card,
@@ -46,11 +46,14 @@ const expensesByCategory = MOCK_EXPENSES.reduce((acc, expense) => {
 }, {} as Record<string, number>);
 
 const categoryChartData = Object.entries(expensesByCategory).map(([name, value]) => ({ name, value }));
-const trendChartData = MOCK_EXPENSES
-  .sort((a,b) => a.date.getTime() - b.date.getTime())
-  .map(e => ({ name: e.date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}), total: e.amount }));
 
-const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
+const COLORS = {
+  'Food': "hsl(var(--chart-1))",
+  'Shopping': "hsl(var(--chart-2))",
+  'Travel': "hsl(var(--chart-3))",
+  'Bills': "hsl(var(--chart-4))",
+  'Other': "hsl(var(--chart-5))"
+};
 
 const recentTransactions = MOCK_EXPENSES.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 5);
 
@@ -160,14 +163,15 @@ export default function Dashboard() {
             <CardHeader>
                 <CardTitle>Spending by Category</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex justify-center">
                 <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
-                    <Pie data={categoryChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                    <Pie data={categoryChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} labelLine={false} label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}>
                         {categoryChartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
                         ))}
                     </Pie>
+                    <Legend/>
                 </PieChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -178,10 +182,14 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={trendChartData}>
+                <BarChart data={categoryChartData}>
                     <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
                     <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
-                    <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                      {categoryChartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
+                      ))}
+                    </Bar>
                 </BarChart>
                 </ResponsiveContainer>
             </CardContent>
